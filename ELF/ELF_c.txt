@@ -1,0 +1,24 @@
+ELFCAR.cube
+4 <-   Output and plot specific property in a plane
+------ Available real space functions -----------
+ 1 Promolecular electron density
+ 8 Electrostatic potential from nuclear charges
+ 14 Reduced density gradient (RDG) with promolecular approximation
+ 16 Sign(lambda2)*rho with promolecular approximation
+ 22 Delta-g (promolecular approximation)
+ 25 van der Waals potential (probe=C )
+ 100 User-defined function (iuserfunc=    0)  See Section 2.7 of manual
+Seleccionar    Electron density  o 1 
+---------------------------------------------
+1 <-Promolecular electron density
+1 <- Color-filled map (with/without contour lines)
+enter
+ 1: XY plane   2: XZ plane   3: YZ plane
+3 <- Enter value X in bohr
+2 <- Enter value Y in bohr
+1 <- Enter value Z in bohr
+Configuración visual
+18 < - Change style of atomic labels: Only plot element symbol
+3: Plot both element symbol and atomic index
+4 Enable showing atom labels and reference point
+5 black
