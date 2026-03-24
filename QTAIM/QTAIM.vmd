@@ -1,0 +1,243 @@
+color Display Background white
+axes location Off
+display depthcue off
+display rendermode GLSL
+
+set CPsize 0.07
+set pathsize 0.02
+
+mol new CPs.pdb
+#Set color for (3,-3)
+mol modselect 0 0 name C
+mol modstyle 0 0 VDW $CPsize 22.0
+mol modcolor 0 0 ColorID 11
+#Load and set (3,-1)
+mol addrep 0
+mol modselect 1 0 name N
+mol modstyle 1 0 VDW $CPsize 22.0
+mol modcolor 1 0 ColorID 3
+#Load and set (3,+1)
+mol addrep 0
+mol modselect 2 0 name O
+mol modstyle 2 0 VDW $CPsize 22.0
+mol modcolor 2 0 ColorID 4
+#Load and set (3,+3)
+mol addrep 0
+mol modselect 3 0 name F
+mol modstyle 3 0 VDW $CPsize 22.0
+mol modcolor 3 0 ColorID 7
+#Load and set topology paths
+mol new paths.pdb
+mol modstyle 0 1 VDW $pathsize 22.0
+mol modcolor 0 1 ColorID 32
+#Load molecular structure
+mol new mol.pdb
+mol modstyle 0 2 CPK 0.7 0.3 22.0 22.0
+mol off 2
+
+proc labcp {cptype {labsize 1.8} {offsetx -0.1} {offsety 0.0}} {
+label delete Atoms all
+if {$cptype=="no"} {return}
+color Labels Atoms blue
+label textthickness 2.000000
+label textsize $labsize
+set atmsel all
+if {$cptype=="3n3"} {set atmsel "name C"}
+if {$cptype=="3n1"} {set atmsel "name N"}
+if {$cptype=="3p1"} {set atmsel "name O"}
+if {$cptype=="3p3"} {set atmsel "name F"}
+set sel [atomselect 0 $atmsel]
+set k 0
+foreach i [$sel list] {
+label add Atoms 0/$i
+label textformat Atoms $k { %1i }
+label textoffset Atoms $k "$offsetx $offsety"
+incr k
+}
+$sel delete
+}
+
+proc labcpidx {cpidx {labsize 1.8} {offsetx -0.1} {offsety 0.0}} {
+    label delete Atoms all
+    color Labels Atoms blue
+    label textthickness 2.000000
+    label textsize $labsize
+
+    set sel [atomselect 0 "serial $cpidx"]
+    set atoms   [$sel list]
+    set serials [$sel get serial]
+
+    # Guardar serial en beta
+    $sel set beta $serials
+
+    set k 0
+    foreach i $atoms {
+        label add Atoms 0/$i
+        label textformat Atoms $k {%b}
+        label textoffset Atoms $k "$offsetx $offsety"
+        incr k
+    }
+    $sel delete
+}
+
+proc labcp_bytype {cptype {labsize 1.2} {offsetx 0.05} {offsety 0.05}} {
+    label delete Atoms all
+    if {$cptype == "no"} {return}
+    color Labels Atoms black
+    label textthickness 1.5
+    label textsize $labsize
+
+    set atmsel "all"
+    if {$cptype == "3n3"} {set atmsel "name C"}
+    if {$cptype == "3n1"} {set atmsel "name N"}
+    if {$cptype == "3p1"} {set atmsel "name O"}
+    if {$cptype == "3p3"} {set atmsel "name F"}
+
+    set sel [atomselect 0 $atmsel]
+    set atoms [$sel list]
+    $sel delete
+
+    set k 0
+    foreach i $atoms {
+        label add Atoms 0/$i
+        label textformat Atoms $k {%1i}
+        label textoffset Atoms $k "$offsetx $offsety"
+        incr k
+    }
+}
+
+proc show_cp_panel {} {
+    set sel_nn3 [atomselect 0 "name C"]
+    set sel_nn1 [atomselect 0 "name N"]
+    set sel_np1 [atomselect 0 "name O"]
+    set sel_np3 [atomselect 0 "name F"]
+
+    set n_nn3 [$sel_nn3 num]
+    set n_nn1 [$sel_nn1 num]
+    set n_np1 [$sel_np1 num]
+    set n_np3 [$sel_np3 num]
+    set n_total [expr {$n_nn3 + $n_nn1 + $n_np1 + $n_np3}]
+
+    $sel_nn3 delete
+    $sel_nn1 delete
+    $sel_np1 delete
+    $sel_np3 delete
+
+    # Estado activo del tipo de label mostrado
+    global cp_label_active
+    set cp_label_active "none"
+
+    if {[winfo exists .cppanel]} {destroy .cppanel}
+    toplevel .cppanel
+    wm title .cppanel "Critical Points Panel"
+    wm resizable .cppanel 0 0
+
+    frame .cppanel.f -bg white -bd 2 -relief solid
+    pack .cppanel.f -padx 10 -pady 10
+
+    label .cppanel.f.title -text "Critical Points Labels" \
+        -font {Helvetica 12 bold} -bg white -fg black
+    pack .cppanel.f.title -pady 5 -padx 15
+
+    frame .cppanel.f.sep0 -bg gray -height 1
+    pack .cppanel.f.sep0 -fill x -padx 5
+
+    # {cptype  etiqueta      count   color}
+    foreach tipo [list \
+        [list "3n3" "(3,-3) NACP" $n_nn3 "#8B008B"] \
+        [list "3n1" "(3,-1) BCP"  $n_nn1 "#FF8C00"] \
+        [list "3p1" "(3,+1) RCP"  $n_np1 "#d3d301"] \
+        [list "3p3" "(3,+3) CCP"  $n_np3 "#008000"] \
+    ] {
+        set cptype [lindex $tipo 0]
+        set nome   [lindex $tipo 1]
+        set cnt    [lindex $tipo 2]
+        set col    [lindex $tipo 3]
+
+        frame .cppanel.f.row$cptype -bg white
+        pack  .cppanel.f.row$cptype -fill x -padx 15 -pady 3
+
+        label .cppanel.f.row$cptype.name \
+            -text [format "%-12s  n=%d" $nome $cnt] \
+            -font {Helvetica 10 bold} -bg white -fg $col -width 22 -anchor w
+        pack .cppanel.f.row$cptype.name -side left
+
+        button .cppanel.f.row$cptype.btn \
+            -text "Show" -width 5 \
+            -bg #aaddaa -font {Helvetica 9} \
+            -command [list toggle_cp_label $cptype .cppanel.f.row$cptype.btn]
+        pack .cppanel.f.row$cptype.btn -side left -padx 5
+    }
+
+    frame .cppanel.f.sep1 -bg gray -height 1
+    pack .cppanel.f.sep1 -fill x -padx 5 -pady 3
+
+    # Total
+    frame .cppanel.f.rowtotal -bg white
+    pack .cppanel.f.rowtotal -fill x -padx 15 -pady 2
+    label .cppanel.f.rowtotal.name \
+        -text [format "%-12s  n=%d" "TOTAL" $n_total] \
+        -font {Helvetica 10 bold} -bg white -fg black -width 22 -anchor w
+    pack .cppanel.f.rowtotal.name -side left
+
+    frame .cppanel.f.sep2 -bg gray -height 1
+    pack .cppanel.f.sep2 -fill x -padx 5 -pady 3
+
+    # Botones globales
+    frame .cppanel.f.btns -bg white
+    pack .cppanel.f.btns -pady 5
+
+    button .cppanel.f.btns.showall -text "Show All" -width 8 \
+        -bg #aaddaa -font {Helvetica 9 bold} \
+        -command {
+            global cp_label_active
+            set cp_label_active "all"
+            labcp_bytype "all"
+            foreach t {3n3 3n1 3p1 3p3} {
+                .cppanel.f.row$t.btn configure -text "Hide" -bg #dddddd
+            }
+        }
+
+    button .cppanel.f.btns.hideall -text "Hide All" -width 8 \
+        -bg #ddaaaa -font {Helvetica 9 bold} \
+        -command {
+            global cp_label_active
+            set cp_label_active "none"
+            label delete Atoms all
+            foreach t {3n3 3n1 3p1 3p3} {
+                .cppanel.f.row$t.btn configure -text "Show" -bg #aaddaa
+            }
+        }
+
+    button .cppanel.f.btns.close -text "Cerrar" -width 8 \
+        -bg #eeeeee -font {Helvetica 9} \
+        -command {destroy .cppanel}
+
+    pack .cppanel.f.btns.showall \
+         .cppanel.f.btns.hideall \
+         .cppanel.f.btns.close \
+         -side left -padx 4
+}
+
+proc toggle_cp_label {cptype btn} {
+    global cp_label_active
+
+    if {$cp_label_active == $cptype} {
+        # Ya está activo este tipo -> ocultar
+        label delete Atoms all
+        set cp_label_active "none"
+        $btn configure -text "Show" -bg #aaddaa
+    } else {
+        # Mostrar este tipo, resetear botones primero
+        foreach t {3n3 3n1 3p1 3p3} {
+            if {[winfo exists .cppanel.f.row$t.btn]} {
+                .cppanel.f.row$t.btn configure -text "Show" -bg #aaddaa
+            }
+        }
+        labcp_bytype $cptype
+        set cp_label_active $cptype
+        $btn configure -text "Hide" -bg #dddddd
+    }
+}
+
+show_cp_panel

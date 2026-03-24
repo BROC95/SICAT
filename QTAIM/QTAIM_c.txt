@@ -1,0 +1,28 @@
+2  <-Topology analysis
+-11 <- Select real space function, current:   1 // Space Function by default
+14 <-Reduced density gradient (RDG) with promolecular approximation
+ 2 <- Search CPs from nuclear positions
+ 3 <-Search CPs from midpoint of atomic pairs
+ 8  <- Generating the paths connecting (3,-3) and (3,-1) CPs
+ 9  <- Generating the paths connecting (3,+1) and (3,+3) CPs
+0  <- Print and visualize all generated CPs, paths and interbasin surfaces
+ 7   <-Show real space function values at specific CP or all CPs
+0  <- Imprimir todos y guardar en el archivo CPprop.txt
+ -5 <- Modify or print detail or export paths, or plot property along a path
+ 1  <- Print summary of paths
+ 4  <- Save points of all paths to paths.txt in current folder
+ 6  <- Export paths as paths.pdb file in current folder
+ 0  <- Return
+-4  <- Modify or export CPs (critical points)
+1  <- Print summary of CPs (in Bohr)    -1 Print summary of CPs (in Angstrom)
+4  <-Save CPs to CPs.txt in current folder
+6  <-Export CPs as CPs.pdb file in current folder
+ 0 <- Return
+ -10 <-Return to main menu
+100 <- Other functions (Part 1)
+ 2 <- Export various files (mwfn/pdb/xyz/wfn/wfx/molden/fch/47/mkl...) or generate input file of quantum chemistry programs
+1 <- If press ENTER button directly, the system will be exported to CHGCAR_C153Ag5.pdb in current folder
+mol.pdb
+0 <-Return
+q <- Quit 
+

@@ -1,0 +1,58 @@
+# ===============================
+# 📦 Cargar superficie con ESP
+# ===============================
+mol new surfanalysis.pdb type pdb waitfor all
+mol delrep 0 top
+mol representation Points 3.0
+mol color Beta
+mol selection all
+mol material Opaque
+mol addrep top
+
+# ===============================
+# 🎨 Configuración visual
+# ===============================
+color scale method RGB
+color Display Background white
+axes location Off
+display depthcue off
+# display rendermode GLSL
+light 2 on
+light 3 on
+
+# Material personalizado para superficie
+
+material change transmode EdgyGlass 1.0
+material change specular EdgyGlass 0.15
+material change shininess EdgyGlass 0.95
+material change opacity EdgyGlass 0.7
+material change outlinewidth EdgyGlass 0.9
+material change outline EdgyGlass 0.5
+# ===============================
+# 🧬 Cargar estructura molecular
+# ===============================
+mol new structure.pdb type pdb waitfor all
+mol delrep 0 top
+mol representation CPK 1.0 0.7 25.0 25.0
+mol color Element
+mol selection all
+mol material AOChalky
+mol addrep top
+
+# ===============================
+# 🌐 Superficie de puntos ESP (vtx.pdb)
+# ===============================
+mol new vtx.pdb type pdb waitfor all
+mol delrep 0 top
+mol representation Points 1.0
+mol color Beta
+mol selection all
+mol material Transparent
+mol addrep top
+
+package require colorscalebar
+colorscalebar show
+# ===============================
+# 🧭 Ajuste de vista
+# ===============================
+display resetview

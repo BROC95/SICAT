@@ -1,0 +1,22 @@
+5  // Generate grid data 
+14  // RDG function (wfn) or 14 RDG promolecular (chgcar)
+3  // Select 1 low , 2 medium, 3 hight  quality
+-1 // show
+1 // save graph
+0
+20 //  Weak interaction
+2 // 1 NCI analysis or 2 NCI analysys with promolecular desity
+3 // Select 1 low , 2 medium, 3 hight  quality
+-1 // Draw scatter 
+1 Save the scatter graph to file
+3 // save cube files to graph in vmd
+2 // save scatter output.txt
+7 // show isosurface of RDG
+0.5 // input value of isosurface e.g. 0.5
+6 // value of isosurface, e.g. 0.02
+0.02
+0
+0
+q
+
+

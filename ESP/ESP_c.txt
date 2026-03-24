@@ -1,0 +1,11 @@
+12    <- Quantitative analysis of molecular Surface
+0    <-  Start analysis now!
+1    <- Export surface extrema as surfanalysis.txt in current folder
+2    <- Export surface extrema as surfanalysis.pdb in current folder
+5    <- Export molecule as pdb format file
+structure.pdb
+6    <- Export all surface vertices to vtx.pdb in current folder  
+7    <- Export all surface vertices to vtx.txt in current folder
+-1    <- Return to upper level menu
+-1    <- Return to main menu
+q
