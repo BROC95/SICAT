@@ -38,8 +38,8 @@ mol off 2
 proc labcp {cptype {labsize 1.8} {offsetx -0.1} {offsety 0.0}} {
 label delete Atoms all
 if {$cptype=="no"} {return}
-color Labels Atoms blue
-label textthickness 2.000000
+color Labels Atoms black
+label textthickness 1.5
 label textsize $labsize
 set atmsel all
 if {$cptype=="3n3"} {set atmsel "name C"}
@@ -57,10 +57,10 @@ incr k
 $sel delete
 }
 
-proc labcpidx {cpidx {labsize 1.8} {offsetx -0.1} {offsety 0.0}} {
+proc labcpidx {cpidx {labsize 1.2} {offsetx 0.05} {offsety 0.05}} {
     label delete Atoms all
-    color Labels Atoms blue
-    label textthickness 2.000000
+    color Labels Atoms black
+    label textthickness 1.5
     label textsize $labsize
 
     set sel [atomselect 0 "serial $cpidx"]
@@ -73,7 +73,7 @@ proc labcpidx {cpidx {labsize 1.8} {offsetx -0.1} {offsety 0.0}} {
     set k 0
     foreach i $atoms {
         label add Atoms 0/$i
-        label textformat Atoms $k {%b}
+        label textformat Atoms $k {%1i}
         label textoffset Atoms $k "$offsetx $offsety"
         incr k
     }
@@ -106,6 +106,64 @@ proc labcp_bytype {cptype {labsize 1.2} {offsetx 0.05} {offsety 0.05}} {
     }
 }
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Muestra labels solo para los índices (serial) ingresados por el usuario.
+# Acepta números separados por espacios, comas o rangos tipo "3-7".
+# ─────────────────────────────────────────────────────────────────────────────
+proc labcp_custom {idx_string {labsize 1.2} {offsetx 0.05} {offsety 0.05}} {
+    label delete Atoms all
+
+    # Normalizar: reemplazar comas por espacios
+    set idx_string [string map {"," " "} $idx_string]
+
+    # Expandir rangos tipo "3-7" → "3 4 5 6 7"
+    set tokens [split $idx_string]
+    set serials {}
+    foreach tok $tokens {
+        set tok [string trim $tok]
+        if {$tok eq ""} {continue}
+        if {[regexp {^(\d+)-(\d+)$} $tok -> a b]} {
+            for {set i $a} {$i <= $b} {incr i} {
+                lappend serials $i
+            }
+        } elseif {[string is integer -strict $tok]} {
+            lappend serials $tok
+        }
+    }
+
+    if {[llength $serials] == 0} {
+        tk_messageBox -icon warning -title "Lista vacía" \
+            -message "No se encontraron índices válidos en la entrada."
+        return
+    }
+
+    color Labels Atoms black
+    label textthickness 1.5
+    label textsize $labsize
+
+    set sel [atomselect 0 "serial $serials"]
+    set atoms   [$sel list]
+    set nfound  [$sel num]
+
+    if {$nfound == 0} {
+        tk_messageBox -icon warning -title "Sin resultados" \
+            -message "Ningún átomo coincide con los índices ingresados."
+        $sel delete
+        return
+    }
+
+    $sel set beta [$sel get serial]
+
+    set k 0
+    foreach i $atoms {
+        label add Atoms 0/$i
+        label textformat Atoms $k {%1i}
+        label textoffset Atoms $k "$offsetx $offsety"
+        incr k
+    }
+    $sel delete
+}
+
 proc show_cp_panel {} {
     set sel_nn3 [atomselect 0 "name C"]
     set sel_nn1 [atomselect 0 "name N"]
@@ -123,7 +181,6 @@ proc show_cp_panel {} {
     $sel_np1 delete
     $sel_np3 delete
 
-    # Estado activo del tipo de label mostrado
     global cp_label_active
     set cp_label_active "none"
 
@@ -182,6 +239,88 @@ proc show_cp_panel {} {
 
     frame .cppanel.f.sep2 -bg gray -height 1
     pack .cppanel.f.sep2 -fill x -padx 5 -pady 3
+
+    # ── Sección: Lista personalizada de índices ───────────────────────────────
+    frame .cppanel.f.custom -bg white
+    pack .cppanel.f.custom -fill x -padx 15 -pady 4
+
+    label .cppanel.f.custom.lbl \
+        -text "Custom index list:" \
+        -font {Helvetica 10 bold} -bg white -fg #333333 -anchor w
+    pack .cppanel.f.custom.lbl -fill x
+
+    label .cppanel.f.custom.hint \
+        -text "(e.g.  1 3 5,  2,4,6,  1-5,  or mixed)" \
+        -font {Helvetica 8 italic} -bg white -fg #888888 -anchor w
+    pack .cppanel.f.custom.hint -fill x
+
+    frame .cppanel.f.custom.row -bg white
+    pack .cppanel.f.custom.row -fill x -pady 3
+
+    entry .cppanel.f.custom.row.entry \
+        -width 22 -font {Helvetica 10} \
+        -relief sunken -bd 2 \
+        -bg #f5f5f5 -fg #111111 \
+        -insertbackground black
+    pack .cppanel.f.custom.row.entry -side left -padx 0
+
+    button .cppanel.f.custom.row.btn \
+        -text "Show" -width 5 \
+        -bg #aaddff -font {Helvetica 9 bold} \
+        -command {
+            global cp_label_active
+            set idx_str [.cppanel.f.custom.row.entry get]
+            if {[string trim $idx_str] eq ""} {
+                tk_messageBox -icon info -title "Entrada vacía" \
+                    -message "Ingresá al menos un índice de CP."
+                return
+            }
+            # Resetear botones de tipo
+            foreach t {3n3 3n1 3p1 3p3} {
+                if {[winfo exists .cppanel.f.row$t.btn]} {
+                    .cppanel.f.row$t.btn configure -text "Show" -bg #aaddaa
+                }
+            }
+            set cp_label_active "custom"
+            labcp_custom $idx_str
+        }
+    pack .cppanel.f.custom.row.btn -side left -padx 4
+
+    # Botón para limpiar la entrada y ocultar labels
+    button .cppanel.f.custom.row.clear \
+        -text "Clear" -width 5 \
+        -bg #eeeeee -font {Helvetica 9} \
+        -command {
+            .cppanel.f.custom.row.entry delete 0 end
+            label delete Atoms all
+            global cp_label_active
+            set cp_label_active "none"
+            foreach t {3n3 3n1 3p1 3p3} {
+                if {[winfo exists .cppanel.f.row$t.btn]} {
+                    .cppanel.f.row$t.btn configure -text "Show" -bg #aaddaa
+                }
+            }
+        }
+    pack .cppanel.f.custom.row.clear -side left -padx 2
+
+    # Bind Enter key to the same action as Show button
+    bind .cppanel.f.custom.row.entry <Return> {
+        global cp_label_active
+        set idx_str [.cppanel.f.custom.row.entry get]
+        if {[string trim $idx_str] ne ""} {
+            foreach t {3n3 3n1 3p1 3p3} {
+                if {[winfo exists .cppanel.f.row$t.btn]} {
+                    .cppanel.f.row$t.btn configure -text "Show" -bg #aaddaa
+                }
+            }
+            set cp_label_active "custom"
+            labcp_custom $idx_str
+        }
+    }
+    # ─────────────────────────────────────────────────────────────────────────
+
+    frame .cppanel.f.sep3 -bg gray -height 1
+    pack .cppanel.f.sep3 -fill x -padx 5 -pady 3
 
     # Botones globales
     frame .cppanel.f.btns -bg white
