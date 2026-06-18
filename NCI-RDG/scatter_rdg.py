@@ -28,14 +28,14 @@ def load_data(filepath="output.txt"):
 def make_nci_colormap():
     """
     Crea el colormap NCI estándar:
-      azul  en -0.035  (interacciones atractivas fuertes, ej. enlaces H)
+      azul  en -0.05  (interacciones atractivas fuertes, ej. enlaces H)
       verde en -0.0075 (interacciones débiles de van der Waals)
-      rojo  en  0.020  (repulsión / tensión de anillo)
+      rojo  en  0.05  (repulsión / tensión de anillo)
     """
     cmap_points = [
-        (-0.035, (0.0,  0.0,  1.0)),   # azul
+        (-0.05, (0.0,  0.0,  1.0)),   # azul
         (-0.0075,(0.0,  0.7,  0.0)),   # verde
-        ( 0.020, (1.0,  0.0,  0.0)),   # rojo
+        ( 0.05, (1.0,  0.0,  0.0)),   # rojo
     ]
     vmin, vmax = cmap_points[0][0], cmap_points[-1][0]
     norm_positions = [(v - vmin) / (vmax - vmin) for v, _ in cmap_points]
@@ -66,7 +66,7 @@ def plot_rdg_scatter(filepath="output.txt", save_pdf=True, save_png=True):
 
     # --- Colorbar ---
     cb = fig.colorbar(sc, ax=ax, pad=0.02)
-    cb_ticks = np.arange(-0.035, 0.021, 0.005)
+    cb_ticks = np.arange(-0.05, 0.051, 0.005)
     cb.set_ticks(cb_ticks)
     cb.set_ticklabels([f"{t:.3f}" for t in cb_ticks])
     cb.ax.tick_params(labelsize=11)

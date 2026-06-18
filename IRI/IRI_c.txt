@@ -1,0 +1,17 @@
+//Interaction region indicator (IRI) and IRI-pi analysis (4)
+20 //  Weak interaction
+4 // 1 NCI analysis or 2 NCI analysys with promolecular desity
+3 // Select 1 low , 2 medium, 3 hight  quality
+-1 // Draw scatter 
+1 //Save the scatter graph to file
+2 //Output scatter points to output.txt in current folder
+3 //Output cube files to func1.cub and func2.cub in current folder
+6 //Show isosurface of sign(lambda2)rho
+0.02
+7 //Show isosurface of IRI
+0.5 // input value of isosurface e.g. 0.5
+0
+0
+q
+
+

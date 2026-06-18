@@ -18,6 +18,15 @@ Tools for quantitative analysis of molecular surfaces based on Electrostatic Pot
 - **`ESP_Mwfn_vmd.bat`**: Automation script that runs Multiwfn analysis and launches VMD for visualization.
 - **`ESP.vmd`**: VMD visualization script for ESP surfaces and extrema.
 
+### [IRI](./IRI) - Interaction Region Indicator
+
+Tools for Interaction Region Indicator (IRI) and IRI-pi analysis of weak interactions.
+
+- **`IRI_c.txt`**: Multiwfn command script for IRI and IRI-pi analysis, including scatter data export and cube generation.
+- **`IRI_Mwfn_vmd.bat`**: Automation script that runs Multiwfn, generates the IRI scatter plot with Python, and launches VMD visualizations.
+- **`scatter_iri.py`**: Python script for processing `output.txt` and generating IRI scatter plots in PDF and PNG formats.
+- **`IRIfill.vmd` / `IRIpifill.vmd`**: VMD scripts for visualizing IRI and IRI-pi isosurfaces.
+
 ### [NCI-RDG](./NCI-RDG) - Non-Covalent Interactions & Reduced Density Gradient
 
 Tools for studying non-covalent interactions using the RDG method.
@@ -41,4 +50,5 @@ Tools for topological analysis of electron density.
 
 - **Multiwfn**: For electronic structure analysis.
 - **VMD (Visual Molecular Dynamics)**: For 3D visualization of results.
-- **Python**: Required for RDG scatter plot processing (in `NCI-RDG`).
+- **Python**: Required for scatter plot processing in `NCI-RDG` and `IRI`.
+- **Python packages**: `numpy` and `matplotlib` for scatter plot generation.

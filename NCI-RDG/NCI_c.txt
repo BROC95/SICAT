@@ -1,3 +1,4 @@
+//NCI (Non-Covalent Interactions) RDG (Reduced Density Gradient)
 5  // Generate grid data 
 14  // RDG function (wfn) or 14 RDG promolecular (chgcar)
 3  // Select 1 low , 2 medium, 3 hight  quality
